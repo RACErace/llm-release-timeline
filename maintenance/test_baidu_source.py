@@ -130,7 +130,7 @@ class BaiduReleaseTests(unittest.TestCase):
                 fetch(SOURCE["url"]), fetch(ORIGIN + "/a"), HTTPError("503")
             ]):
                 self.assertTrue(collector.scan(path))
-            self.assertEqual(collector.state_at(path), state)
+            self.assertEqual(collector.state_at(path), dict(state, source_failures={"baidu-news": 1}))
             with patch.object(sources, "get", side_effect=fetch):
                 self.assertFalse(collector.scan(path))
             self.assertEqual(len(collector.state_at(path)["pending"]), 2)

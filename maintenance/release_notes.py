@@ -226,31 +226,63 @@ MISTRAL_ID = re.compile(rf"{MISTRAL_FAMILY}(?:-[a-z0-9][a-z0-9.]*)+", re.I)
 MODEL_AVAILABILITY = re.compile(r"\b(?:releas(?:e|ed)|availab(?:le|ility)|introduc(?:e|ing)|launch(?:ed|es)?)\b", re.I)
 
 
+MISTRAL_NEW_CARD = re.compile(r"^/resources/release-notes/(\d{4}-\d{2}-\d{2})-[a-z0-9-]+/?$")
+
+
+def mistral_cards(soup):
+    """Read both server-rendered index layouts used during the site migration."""
+    cards = soup.select('main a[href^="/resources/release-note/"], main a[href^="/resources/release-notes/"]')
+    found = False
+    for link in cards:
+        href = link["href"]
+        if href.startswith("/resources/release-note/"):
+            heading, stamp = link.select_one("h3"), link.select_one("time[datetime]")
+            if not heading or not stamp:
+                raise ValueError("missing Mistral release-note headline/date")
+            title, raw_date = text(heading), text(stamp)
+            expected = datetime.fromisoformat(stamp["datetime"]).date().isoformat()
+            tags = {text(tag).casefold() for tag in stamp.parent.select("span")}
+            eligible = not tags.isdisjoint({"what's new", "improvement"})
+        elif route := MISTRAL_NEW_CARD.fullmatch(href):
+            # The new card's link is an empty overlay; date, labels and
+            # title sit next to it. The icon's accessible title isn't a date.
+            card = link.parent
+            heading = card.select_one(":scope > p.text-body-large")
+            stamp = card.select_one(":scope > div > p.text-eyebrow")
+            if not heading or not stamp:
+                raise ValueError("missing Mistral release-note headline/date")
+            title = text(heading)
+            raw_date = " ".join(child.strip() for child in stamp.find_all(string=True, recursive=False) if child.strip())
+            expected = route[1]
+            tags = {text(tag).casefold() for tag in stamp.parent.select("span")}
+            # The current design doesn't expose a release type in the DOM.
+            # Require a release headline and explicit evidence in the detail.
+            eligible = True
+        else:
+            continue
+        found = True
+        day = english_date(raw_date)
+        if day != expected:
+            raise ValueError("inconsistent Mistral release-note dates")
+        yield href, title, day, eligible and "models" in tags
+    if not found:
+        raise ValueError("missing Mistral release-note cards")
+
+
 def mistral(soup, url, fetch, cutoff):
     """Read dated model cards and take API IDs from their official detail pages."""
-    cards = soup.select('main a[href^="/resources/release-note/"]')
-    if not cards:
-        raise ValueError("missing Mistral release-note cards")
-    for card in cards:
-        heading, stamp = card.select_one("h3"), card.select_one("time[datetime]")
-        if not heading or not stamp:
-            raise ValueError("missing Mistral release-note headline/date")
-        title = text(heading)
-        tags = {text(tag).casefold() for tag in stamp.parent.select("span")}
-        if "models" not in tags or tags.isdisjoint({"what's new", "improvement"}):
+    for href, title, day, eligible in mistral_cards(soup):
+        if not eligible:
             continue
         if not re.match(rf"{MISTRAL_FAMILY}(?:[- ]|$)", title, re.I) or not MODEL_AVAILABILITY.search(title):
             continue
         if not announcement_in_scope(title) or re.search(r"\b(?:moderat\w*|audio|transcri\w*|deprecat\w*|pricing)\b", title, re.I):
             continue
-        day = english_date(text(stamp))
-        if day != datetime.fromisoformat(stamp["datetime"]).date().isoformat():
-            raise ValueError("inconsistent Mistral release-note dates")
         # The old Markdown source has already done its historical scan. Preserve
         # its checkpoint, and allow same-day entries (the publisher gives no time).
         if cutoff and day < cutoff:
             continue
-        target = first_party(url, card["href"])
+        target = first_party(url, href)
         response = fetch(target)
         first_party(url, response.url)
         article = BeautifulSoup(response.content, "html.parser").select_one("main article")
@@ -262,7 +294,7 @@ def mistral(soup, url, fetch, cutoff):
             lead = text(block)
             if not MODEL_AVAILABILITY.search(lead) or re.search(r"will be|coming soon|deprecat|retir", lead, re.I):
                 continue
-            for name in sorted({text(code) for code in block.select("code")}):
+            for name in sorted({text(code) for code in block.select("code, [data-code-inline=true]")}):
                 if not MISTRAL_ID.fullmatch(name) or not announcement_in_scope(name):
                     continue
                 if re.search(r"audio|video|tts|transcri|moderat|computer-use", name, re.I):
