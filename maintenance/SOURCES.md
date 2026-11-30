@@ -42,3 +42,5 @@ RSS/Atom 优先读取正文，避免把媒体图片的同名 `description` 字�
 python -m unittest discover -s maintenance -p 'test_*.py'
 python maintenance/catalog.py check
 ```
+
+单个来源偶发失败时仍照常保存和投递其他来源的候选，失败来源保留上次进度，下轮重试；每轮在 Actions 日志和摘要列出失败。单个来源连续第 3 次失败会标红，随后每 12 次持续失败再提醒一次，恢复后重新计数。全部失败，或至少两个来源且约一成以上同时失败，立即标红。

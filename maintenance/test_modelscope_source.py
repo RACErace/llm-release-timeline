@@ -109,7 +109,7 @@ class ModelScopeTests(unittest.TestCase):
                 ):
                     self.assertTrue(collector.scan(path))
                 self.assertEqual([c.args[0] for c in request.call_args_list], ["GET", "PUT"])
-                self.assertEqual(collector.state_at(path), state)
+                self.assertEqual(collector.state_at(path), dict(state, source_failures={"modelscope:Qwen": 1}))
 
     def test_forbidden_and_rate_limited_requests_do_not_switch_endpoints(self):
         for status in (403, 429):

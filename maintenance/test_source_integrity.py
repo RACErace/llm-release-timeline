@@ -253,6 +253,37 @@ class ReleaseNoteTests(unittest.TestCase):
                 list(sources.page_items(cfg, html, since=prior))
 
 
+    def test_mistral_overlay_card_and_inline_api_identifier(self):
+        def card(slug, title, day, tags=("Models",)):
+            return (f'<div><a href="/resources/release-notes/2026-11-{day}-{slug}"></a>'
+                    f'<div><p class="text-eyebrow"><svg><title>bellDot</title></svg>November {day}, 2026</p>'
+                    f'<div>{"".join(f"<span>{tag}</span>" for tag in tags)}</div></div>'
+                    f'<p class="text-body-large">{title}</p></div>')
+
+        html = "<main>" + "".join([
+            card("old", "Mistral Small 4 released", "18"),
+            card("studio", "Mistral Studio released", "28", ("Studio",)),
+            card("other", "Z.ai GLM 5.4 available on the API", "28"),
+            card("deprecated", "Deprecation notice: Mistral Small 4 available until February", "28"),
+            card("preview", "Mistral Large 4 available in Public Preview", "28"),
+        ]) + "</main>"
+        cfg = source("mistral-api")
+        target = "https://docs.mistral.ai/resources/release-notes/2026-11-28-preview"
+        response = SimpleNamespace(url=target, content=b"""<main><article>
+            <p><span data-code-inline="true">mistral-large-4</span> is now available in Public Preview.</p>
+            <p><span data-code-inline="true">mistral-future-5</span> will be available soon.</p>
+            </article></main>""")
+        with patch.object(sources, "get", return_value=response) as get:
+            item, = sources.page_items(cfg, html, since="2026-11-28T12:00:00+00:00")
+            get.assert_called_once_with(target)
+        self.assertEqual((item["model"], item["kind"], item["date"], item["url"]),
+                         ("mistral-large-4", "预览", "2026-11-28", target))
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            list(sources.page_items(cfg, html.replace("November 28, 2026", "November 29, 2026"),
+                                    since="2026-11-28"))
+        with self.assertRaisesRegex(ValueError, "missing Mistral"):
+            list(sources.page_items(cfg, "<main>Service unavailable</main>", since="2026-11-28"))
+
     def test_longcat_preview_and_formal(self):
         html = '<main><h2>版本: 2026-11-02</h2><h3 id="final">LongCat-2.5 上线</h3>'
         html += '<h2>版本: 2026-09-25</h2><h3 id="preview">LongCat-2.5-Preview 上线</h3></main>'

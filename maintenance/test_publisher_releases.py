@@ -146,7 +146,7 @@ class PublisherReleaseTests(unittest.TestCase):
                      patch.object(sources, "get", return_value=Mock(content=b"<title>Security Verification</title>")), \
                      patch.object(collector, "report"):
                     self.assertTrue(collector.scan(path))
-                self.assertEqual(json.loads(path.read_text()), state)
+                self.assertEqual(json.loads(path.read_text()), dict(state, source_failures={ident: 1}))
 
     def test_native_training_precision_and_disclosed_publisher_package(self):
         row = {"id": "thinkingmachines/Inkling-2-Small", "pipeline_tag": "image-text-to-text",

@@ -23,6 +23,9 @@ from sources import (
     registry,
 )
 
+SOURCE_ALERT_AFTER = 3
+SOURCE_ALERT_EVERY = 12
+
 ANNOUNCEMENT_SOURCES = frozenset(s["id"] for s in registry() if s["channel"] in {"feeds", "pages"})
 
 
@@ -135,6 +138,9 @@ def state_at(path):
         isinstance(state.get(k), dict) for k in ("sources", "pending", "delivered")
     ):
         raise ValueError("unrecognized collector state")
+    health = state.get("source_failures", {})
+    if not isinstance(health, dict) or any(type(n) is not int or n < 1 for n in health.values()):
+        raise ValueError("unrecognized collector source health")
     return state
 
 
@@ -220,6 +226,10 @@ def scan(path):
     started = datetime.now(UTC).isoformat(timespec="seconds")
     sources = registry()
     errors = []
+    # Keep health apart from checkpoints: a failed run must not advance
+    # the source's checked/baseline/seen values.
+    previous_failures = state.get("source_failures", {})
+    failures = {}
     good = baseline = added = 0
     with ThreadPoolExecutor(max_workers=6) as pool:
         jobs = {}
@@ -236,14 +246,25 @@ def scan(path):
                 added += accept_snapshot(state, source, snapshot, started, records)
                 good += 1
             except Exception as exc:  # noqa: BLE001 - isolate each upstream; failed sources retain their checkpoint.
-                errors.append(source["id"] + " — " + str(exc)[:220])
+                ident = source["id"]
+                failures[ident] = previous_failures.get(ident, 0) + 1
+                errors.append((ident, str(exc)[:220]))
+    state["source_failures"] = failures
     save(path, state)
     report(
         f"采集成功 {good}/{len(jobs)} 个来源，首次建立基线 {baseline} 个，新增线索 {added} 条，等待投递 {len(state['pending'])} 组。"
     )
-    for error in sorted(errors):
-        report("采集失败，保留上次成功进度：" + error)
-    return bool(errors)
+    for ident, error in sorted(errors):
+        report(f"采集失败（连续 {failures[ident]} 次），保留上次成功进度：{ident} — {error}")
+    recovered = sorted((previous_failures.keys() - failures.keys()) & {s["id"] for s in sources})
+    if recovered:
+        report("来源已恢复：" + "、".join(recovered))
+    # Alert on widespread breakage immediately. For isolated sources,
+    # alert when persistent and periodically thereafter, not each run.
+    return not good or len(errors) >= max(2, (len(jobs) + 9) // 10) or any(
+        count == SOURCE_ALERT_AFTER or count % SOURCE_ALERT_EVERY == 0
+        for count in failures.values()
+    )
 
 
 def recheck(path, model):

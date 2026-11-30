@@ -124,10 +124,29 @@ class CollectorTests(unittest.TestCase):
                 ),
                 patch.object(collector, "report"),
             ):
-                self.assertTrue(collector.scan(path))
-            saved = collector.state_at(path)
-            self.assertEqual(saved["sources"]["down"], state["sources"]["down"])
-            self.assertIn("ok", saved["sources"])
+                for attempt in range(1, 13):
+                    self.assertEqual(collector.scan(path), attempt in {3, 12})
+                    saved = collector.state_at(path)
+                    self.assertEqual(saved["source_failures"], {"down": attempt})
+                    self.assertEqual(saved["sources"]["down"], state["sources"]["down"])
+                    self.assertIn("ok", saved["sources"])
+            with (
+                patch.object(collector, "registry", return_value=[{"id": "down"}, {"id": "ok"}]),
+                patch.object(collector, "read_source", return_value={}),
+                patch.object(collector, "report") as report,
+            ):
+                self.assertFalse(collector.scan(path))
+                self.assertEqual(collector.state_at(path)["source_failures"], {})
+                report.assert_any_call("来源已恢复：down")
+
+    def test_widespread_outage_is_fatal_immediately(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with (
+                patch.object(collector, "registry", return_value=[{"id": str(i)} for i in range(10)]),
+                patch.object(collector, "read_source", side_effect=lambda s, *_: self._offline() if s["id"] in {"0", "1"} else {}),
+                patch.object(collector, "report"),
+            ):
+                self.assertTrue(collector.scan(Path(tmp) / "state.json"))
 
     @staticmethod
     def _offline():
