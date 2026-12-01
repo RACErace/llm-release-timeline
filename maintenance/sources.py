@@ -24,6 +24,7 @@ from model_scope import announcement_in_scope, hub_release_evidence, hub_metadat
 from publisher_releases import PARSERS as PUBLISHER_PARSERS, thinking_releases
 from release_notes import PARSERS as NOTE_PARSERS, markdown_releases, mistral, stage
 from release_text import headline_model, normalized_text
+from stepfun_releases import api_releases as stepfun_releases
 
 HERE = Path(__file__).resolve().parent
 LOCAL = threading.local()
@@ -264,6 +265,12 @@ def meta_research_items(source, soup):
 
 
 def page_items(source, raw, seen=None, *, since=None):
+    if source["id"] == "stepfun-api":
+        markdown = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+        for ident, release in stepfun_releases(markdown, source["url"]):
+            yield signal(source, ident, release.name, release.url, release.kind,
+                         release.date, release.excerpt, model=release.name)
+        return
     if source.get("format") == "markdown":
         raw = raw.decode("utf-8") if isinstance(raw, bytes) else raw
         for release in markdown_releases(raw, source["url"], source["org"]):
