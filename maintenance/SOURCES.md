@@ -14,6 +14,7 @@
 | Google Gemini API 更新日志 | 当前 AI Studio 官方日志；保留完整型号、日期和发布阶段，不把图像、视频、Embedding 或 Decision 专用模型混入语言模型 |
 | DeepSeek、xAI、Kimi 官方更新日志 | 完整型号与所在日期区段；区分 Speciale、Exp、Code、Highspeed 等版本，不截取为型号前缀 |
 | Inception Labs、MiniMax 官方博客 | 带日期的语言模型发布卡片；过滤获奖文章、客户端功能与音视频生成产品 |
+| StepFun API [官方价格明细](https://platform.stepfun.ai/docs/en/guides/pricing/details.md) | 对推理、多模态理解 API 型号建立基线；以后新型号按完整模型 ID 去重，排除音频／图像生成和单纯价格变更。无日期仅投递待核实线索；Step 5 正式版按官方上线公告日期补查，和 Preview、Hugging Face 权重事件分开 |
 | Mistral API [发布说明](https://docs.mistral.ai/resources/release-notes) | 列表日期与详情中的 API 模型 ID；沿用旧来源进度，不回扫历史，只采集自有语言模型，不采集第三方转售或预告权重 |
 | Cohere、Z.ai 官方更新日志 | 自有语言模型及其官方版本；排除检索、嵌入等专用产品 |
 | 智谱 AutoClaw 官方模型博客 | 仅补充采集明确写明通过 Coding Plan 开放的新 GLM 模型；不把单纯的 AutoClaw 集成、额度活动或技术介绍算作发布。不代替智谱技术博客或 API 更新日志 |
