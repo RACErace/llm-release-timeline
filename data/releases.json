@@ -6509,5 +6509,16 @@
     "source": "官方发布说明",
     "stage": "Gemini Live API",
     "url": "https://aistudio.google.com/docs/changelog#12-02-2026"
+  },
+  {
+    "date": "2026-12-03",
+    "kind": "发布",
+    "name": "MiniMax-M4",
+    "note": "MiniMax 发布 MiniMax-M4：原生多模态 MoE 模型，2.74T 总参数、每词元 66B 激活、1M 词元上下文，引入 MiniMax Sparse Attention 2（MSA2）与 MFlashKV（可将运行时 KV 缓存卸载至 SSD），并用多教师 on-policy 蒸馏整合专项模型能力；发布时已可通过 API 调用（Anthropic 兼容端点），官方模型仓表示权重将随后开放。",
+    "org": "MiniMax",
+    "source": "官方模型仓库与技术报告",
+    "stage": "API 可用，权重待开放",
+    "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+    "url2": "https://platform.minimax.io/docs/guides/text-generation"
   }
 ]
