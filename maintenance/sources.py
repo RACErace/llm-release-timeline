@@ -19,6 +19,7 @@ from urllib3.util.retry import Retry
 from anthropic_releases import release as anthropic_release
 from baidu_releases import read_announcement as baidu_announcement, release_cards as baidu_cards
 from inception_releases import model_articles as inception_articles, publication_date as inception_date
+from minimax_releases import api_releases as minimax_releases
 from model_hubs import MODEL_OVERLAP, huggingface_models, legacy_model, modelscope_models
 from model_scope import announcement_in_scope, hub_release_evidence, hub_metadata_in_scope
 from publisher_releases import PARSERS as PUBLISHER_PARSERS, thinking_releases
@@ -265,9 +266,10 @@ def meta_research_items(source, soup):
 
 
 def page_items(source, raw, seen=None, *, since=None):
-    if source["id"] == "stepfun-api":
+    api_tables = {"stepfun-api": stepfun_releases, "minimax-api": minimax_releases}
+    if source["id"] in api_tables:
         markdown = raw.decode("utf-8") if isinstance(raw, bytes) else raw
-        for ident, release in stepfun_releases(markdown, source["url"]):
+        for ident, release in api_tables[source["id"]](markdown, source["url"]):
             yield signal(source, ident, release.name, release.url, release.kind,
                          release.date, release.excerpt, model=release.name)
         return

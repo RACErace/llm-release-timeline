@@ -97,6 +97,7 @@
     {"id":"zai-autoclaw-models","org":"Z.ai","url":"https://autoclaw.z.ai/en/blog/model/","bootstrap_days":3},
     {"id":"mimo-api","org":"Xiaomi","url":"https://mimo.mi.com/docs/en-US/updates/model","bootstrap_days":14},
     {"id":"longcat-api","org":"美团","url":"https://longcat.chat/platform/docs/zh/ChangeLog.html","bootstrap_days":14},
+    {"id":"minimax-api","org":"MiniMax","url":"https://platform.minimax.io/docs/guides/text-generation.md","bootstrap_days":14},
     {"id":"minimax-news","org":"MiniMax","url":"https://www.minimax.io/blog","bootstrap_days":14},
     {"id":"doubao-api","org":"ByteDance","url":"https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement","bootstrap_days":14}
   ]
