@@ -6489,5 +6489,15 @@
     "stage": "开放平台 API（Chat Completions / Messages / Responses）",
     "url": "https://platform.stepfun.ai/docs/en/guides/models/step-5",
     "url2": "https://platform.stepfun.ai/docs/en/guides/pricing/details"
+  },
+  {
+    "date": "2026-12-02",
+    "kind": "发布",
+    "name": "Gemini 4 Live Translate",
+    "note": "Google 在 Gemini Live API 发布 gemini-4-live-translate：面向实时语音到语音翻译，支持 70 多种语言、超过 4,900 个语言对，首次响应等待时间相比 Gemini 3.5 同类能力约缩短一半。",
+    "org": "Google",
+    "source": "官方发布说明",
+    "stage": "Gemini Live API",
+    "url": "https://aistudio.google.com/docs/changelog#12-02-2026"
   }
 ]
