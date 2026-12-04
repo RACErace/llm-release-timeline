@@ -6520,5 +6520,16 @@
     "stage": "API 可用，权重待开放",
     "url": "https://github.com/MiniMax-AI/MiniMax-M4",
     "url2": "https://platform.minimax.io/docs/guides/text-generation"
+  },
+  {
+    "date": "2026-12-03",
+    "kind": "开放权重",
+    "name": "Qwen4-35B-A3B",
+    "note": "通义千问 Qwen4 开源系列首个模型：35B 总参数、每词元 3B 激活（另含 20B n-gram 嵌入与 2B MTP），线性注意力与稀疏注意力混合架构，原生 1,048,576 词元上下文，Apache 2.0 开放权重；随后以 qwen4-35b-a3b 在百炼与 Qwen Cloud 提供 API。",
+    "org": "Alibaba",
+    "source": "官方模型卡",
+    "stage": "开放权重（Hugging Face）；API 随后上架百炼",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "url2": "https://help.aliyun.com/zh/model-studio/newly-released-models#region-5-2026-12-04-qwen4-35b-a3b"
   }
 ]
