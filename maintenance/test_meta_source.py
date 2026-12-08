@@ -138,6 +138,23 @@ class MetaResearchTests(unittest.TestCase):
         future = next(r for r in snapshot.values() if r["date"] == "2026-11-11")
         self.assertIn(future["id"], state["pending"][collector.event_id(future)])
 
+    def test_thumbnail_and_featured_links_do_not_mask_dated_headline(self):
+        slug = "/blog/muse-example"
+        original = card(slug, "Introducing Muse Example")
+        featured = original.replace(
+            "<article>",
+            f'<article><a href="{slug}">Featured</a>'
+            f'<a href="{slug}/?ref=home"><img alt=""></a>',
+        )
+        self.assertEqual(self.snapshot(featured + original), self.snapshot(original))
+
+    def test_headingless_post_cannot_borrow_another_posts_heading(self):
+        markup = card("/blog/muse-good", "Introducing Muse Good").replace(
+            "<article>", '<article><a href="/blog/muse-broken"><img alt=""></a>'
+        )
+        with self.assertRaisesRegex(ValueError, "missing Meta AI Research article heading"):
+            self.snapshot(markup)
+
     def test_missing_index_or_publication_date_fails_scan(self):
         for html in (
             "<p>Loading</p>",
