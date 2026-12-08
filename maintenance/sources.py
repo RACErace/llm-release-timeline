@@ -236,6 +236,10 @@ def meta_research_items(source, soup):
     cards = soup.select("article a[href*='/blog/']")
     if not cards:
         raise ValueError("missing Meta AI Research blog cards")
+    # An article may link to the same post through its thumbnail or badge
+    # as well as its dated heading. Only parse the heading links, but do
+    # not silently accept a post whose article has no corresponding heading.
+    articles = {}
     for card in cards:
         link = urlsplit(urljoin(source["url"], card["href"]))
         if link.scheme != "https" or link.netloc not in {
@@ -243,9 +247,15 @@ def meta_research_items(source, soup):
             "ai.meta.com",
         }:
             continue
+        link = link._replace(query="", fragment="")
+        target = (id(card.find_parent("article")), link.geturl().rstrip("/"))
+        entries = articles.setdefault(target, [])
         heading = card.select_one("h2, h3")
-        if not heading:
-            raise ValueError("missing Meta AI Research article heading")
+        if heading:
+            entries.append((card, link, heading))
+    if any(not entries for entries in articles.values()):
+        raise ValueError("missing Meta AI Research article heading")
+    for card, link, heading in (entry for entries in articles.values() for entry in entries):
         title = clean(heading.get_text(" ", strip=True))
         if not META_MODEL.search(title) or RETIRED.search(title):
             continue
@@ -258,7 +268,7 @@ def meta_research_items(source, soup):
         date = utc_date(stamp["datetime"]) if stamp else ""
         if not date:
             raise ValueError("missing Meta AI Research publication date: " + link.path)
-        url = link._replace(query="", fragment="").geturl()
+        url = link.geturl()
         kind = guess_kind(title.replace("‑", "-"))
         model = headline_model(title, source["org"])
         identity = "|".join((url.rstrip("/"), model or title, date, kind))
