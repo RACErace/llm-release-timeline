@@ -259,9 +259,21 @@ def meta_research_items(source, soup):
         title = clean(heading.get_text(" ", strip=True))
         if not META_MODEL.search(title) or RETIRED.search(title):
             continue
+        model = headline_model(title, source["org"])
+        # Version announcements may use "Model X.Y: Subtitle" without a
+        # launch verb. Require the canonical article slug to match the full
+        # version so reviews, pricing notes and app updates do not qualify.
+        version_headline = (
+            ":" in title
+            and title.split(":", 1)[0].strip().casefold() == model.casefold()
+            and re.fullmatch(r"(?:Muse|Llama) [a-z][\w -]* \d+(?:\.\d+)+", model, re.I)
+            and link.path.rstrip("/").split("/")[-1]
+            == re.sub(r"[ .]+", "-", model.casefold())
+        )
         if not (
             LAUNCH.search(title)
             or re.match(r"^(?:Muse|Llama)\b[^:]+:.*\bmodel\b", title, re.I)
+            or version_headline
         ):
             continue
         stamp = card.select_one("time[datetime]")
@@ -270,7 +282,6 @@ def meta_research_items(source, soup):
             raise ValueError("missing Meta AI Research publication date: " + link.path)
         url = link.geturl()
         kind = guess_kind(title.replace("‑", "-"))
-        model = headline_model(title, source["org"])
         identity = "|".join((url.rstrip("/"), model or title, date, kind))
         yield signal(source, identity, title, url, kind, date, title, model=model)
 

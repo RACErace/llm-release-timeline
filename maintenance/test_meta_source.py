@@ -51,6 +51,24 @@ class MetaResearchTests(unittest.TestCase):
         )
         self.assertEqual(len(snapshot), 2)
 
+    def test_version_in_canonical_slug_and_headline_identifies_release(self):
+        title = "Muse&nbsp;Ember 1.1: Pushing the Intelligence-Efficiency Frontier"
+        slug = "/blog/muse-ember-1-1"
+        snapshot = self.snapshot(
+            card(slug, title, "2026-12-08")
+            + card("/blog/muse-ember-1-1-safety", "Muse Ember 1.1: Safety Evaluation")
+            + card("/blog/muse-ember-1-10", title)
+            + card("/blog/muse-code-1-1", "Muse Code 1.1: Improved Usability")
+        )
+        self.assertEqual(len(snapshot), 1)
+        row = next(iter(snapshot.values()))
+        self.assertEqual((row["kind"], row["date"]), ("发布", "2026-12-08"))
+        self.assertEqual(row["model"], "Muse Ember 1.1")
+        self.assertTrue(collector.already_catalogued(row, [{
+            "org": "Meta", "name": "Muse Ember 1.1", "kind": "开放 API",
+            "date": row["date"], "url": row["url"],
+        }]))
+
     def test_reused_article_url_does_not_hide_new_model_or_stage(self):
         first = self.snapshot(card("/blog/new", "Introducing Muse Example"))
         for title, date in (
