@@ -6597,5 +6597,16 @@
     "source": "Meta AI Research 官方发布",
     "url2": "https://dev.meta.ai/models/muse-ember",
     "stage": "Meta Model API 与 Muse Code"
+  },
+  {
+    "date": "2026-12-11",
+    "kind": "发布",
+    "name": "GPT-6.3 Astra",
+    "note": "OpenAI 发布 GPT-6.3 Astra（gpt-6.3-astra）：面向高难编程、视觉设计与研究任务的旗舰模型，在 Responses API 与 Chat Completions 提供；新增持久推理（beta，单轮最长可工作 24 小时）、原生音频理解与视频理解工具（video_read），不再支持 Pro 与 Ultrafast 模式；医疗场景另提供 gpt-6.3-astra-healthcare 配置。",
+    "org": "OpenAI",
+    "source": "官方更新日志与模型文档",
+    "stage": "API（Responses / Chat Completions）",
+    "url": "https://developers.openai.com/api/docs/changelog",
+    "url2": "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
   }
 ]
