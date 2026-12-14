@@ -310,9 +310,10 @@ def markdown_releases(raw, url, provider):
         raise ValueError("missing Markdown release sections")
     for heading, body in zip(sections[1::2], sections[2::2]):
         if provider == "Google":
-            label = heading.split("{%", 1)[0].strip()
+            compact_anchor = re.search(r"\s+\{#([^{}\s]+)\}\s*$", heading)
+            label = heading[:compact_anchor.start()] if compact_anchor else heading.split("{%", 1)[0]
             stamp = english_date(label)
-            anchor = re.search(r'id="([^"]+)"', heading)
+            anchor = compact_anchor or re.search(r'id="([^"]+)"', heading)
         else:
             stamp, anchor = iso(heading.strip()), None
         # Only top-level bullets introduce releases. Nested bullets describe

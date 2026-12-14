@@ -201,6 +201,24 @@ class ReleaseNoteTests(unittest.TestCase):
         item, = page("gemini-api", md)
         self.assertEqual((item["model"], item["kind"]), ("gemini-4-hydrogen", "发布"))
 
+    def test_gemini_markdown_date_anchors(self):
+        for heading, expected_anchor in (
+            ("December 10, 2026 {#12-10-2026}", "12-10-2026"),
+            ('December 10, 2026 {% id="12-10-2026" %}', "12-10-2026"),
+            ("December 10, 2026", "2026-12-10"),
+        ):
+            with self.subTest(heading=heading):
+                md = (
+                    "# Release notes\n\n"
+                    "## December 11, 2026 {#12-11-2026}\n"
+                    "* Gemini API pricing update.\n\n"
+                    f"## {heading}\n"
+                    "* **Gemini 4 Hydrogen (\x60gemini-4-hydrogen\x60)**: Released Gemini 4 Hydrogen.\n"
+                )
+                item, = page("gemini-api", md)
+                self.assertEqual((item["date"], item["model"]), ("2026-12-10", "gemini-4-hydrogen"))
+                self.assertEqual(item["url"], source("gemini-api")["url"].removesuffix(".md") + "#" + expected_anchor)
+
     def test_mistral_html_migration_only_fetches_new_first_party_releases(self):
         def card(slug, title, day, labels=("What's new", "Models")):
             tags = "".join(f"<span>{label}</span>" for label in labels)
