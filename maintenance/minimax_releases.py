@@ -2,6 +2,8 @@
 
 import re
 
+from bs4 import BeautifulSoup
+
 from publisher_releases import Release
 
 
@@ -9,26 +11,47 @@ MODEL_ID = re.compile(r"MiniMax-M\d+(?:\.\d+)*(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)
 M4_REPO = "https://github.com/MiniMax-AI/MiniMax-M4"
 
 
+def _model_rows(markdown):
+    section = re.search(r"^#{1,6}[ \t]+Supported Models[ \t]*$", markdown, re.M)
+    if not section:
+        return
+    # The .md endpoint can emit either pipe tables or embedded HTML. The
+    # current guide also separates vendor models from third-party offerings.
+    official = re.split(
+        r"^[ \t]*(?:#{1,6}[ \t]+|(?:\*\*|__)?)Third-Party Models(?:\*\*|__)?[ \t]*$"
+        r"|^[ \t]*#{1,6}[ \t]+(?!Official Models[ \t]*$)",
+        markdown[section.end():],
+        maxsplit=1,
+        flags=re.M,
+    )[0]
+    columns = ["Model Name", "Context Window"]
+    header = False
+    for line in official.splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            header = False
+            continue
+        fields = [value.strip() for value in line.split("|")[1:-1]]
+        if fields[:2] == columns:
+            header = True
+        elif header and len(fields) >= 3:
+            yield fields[0].strip("`")
+    for table in BeautifulSoup(official, "html.parser").find_all("table"):
+        header = False
+        for row in table.find_all("tr"):
+            cells = row.find_all(("th", "td"), recursive=False)
+            fields = [cell.get_text(strip=True) for cell in cells]
+            if fields[:2] == columns:
+                header = True
+            elif header and len(fields) >= 3:
+                yield fields[0].strip("`")
+
+
 def api_releases(markdown, url):
     if not re.search(r"^# Model Invocation\s*$", markdown, re.M):
         raise ValueError("missing MiniMax API invocation document")
-    section = ""
-    header = False
     found = set()
-    for line in markdown.splitlines():
-        line = line.strip()
-        if heading := re.fullmatch(r"#{1,6}\s+(.+)", line):
-            section = heading[1]
-            header = False
-        if section != "Supported Models" or not line.startswith("|"):
-            continue
-        fields = [value.strip() for value in line.split("|")[1:-1]]
-        if fields[:2] == ["Model Name", "Context Window"]:
-            header = True
-            continue
-        if not header or len(fields) < 3:
-            continue
-        ident = fields[0].strip("`")
+    for ident in _model_rows(markdown):
         key = ident.casefold()
         if not MODEL_ID.fullmatch(ident) or key in found:
             continue
