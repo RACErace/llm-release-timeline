@@ -6638,5 +6638,15 @@
     "source": "火山引擎方舟发布公告",
     "stage": "火山方舟 API",
     "url": "https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement#202612"
+  },
+  {
+    "date": "2026-12-15",
+    "kind": "发布",
+    "name": "Coze-2.2-Turbo",
+    "note": "字节跳动在火山方舟上线 coze-2-2-turbo-261215：Coze 系列首款模型，面向企业生产场景增强，在 Coding 与 Agent 两条主线同步提升并进一步增强 Token 效率，已在全栈开发、游戏开发、芯片开发等工程场景与通用办公、营销类 Agent 场景验证；思考强度与图片 detail 采用新的默认档位规则。",
+    "org": "ByteDance",
+    "source": "火山引擎方舟发布公告",
+    "stage": "火山方舟 API",
+    "url": "https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement#202612"
   }
 ]
