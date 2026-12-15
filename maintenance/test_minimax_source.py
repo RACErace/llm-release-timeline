@@ -22,6 +22,16 @@ M4 is available on the API. MiniMax-M9 is not available.
 """
 
 
+def html_table(*models):
+    return (
+        "<table><thead><tr><th>Model Name</th><th>Context Window</th>"
+        "<th>Description</th></tr></thead><tbody>"
+        + "".join(f"<tr><td><code>{model}</code></td><td>1,000,000</td>"
+                  "<td>Test</td></tr>" for model in models)
+        + "</tbody></table>"
+    )
+
+
 def read(raw=GUIDE):
     return {r["id"]: r for r in page_items(SOURCE, raw.encode())}
 
@@ -44,7 +54,28 @@ class MiniMaxAPITests(unittest.TestCase):
         preview, = [r for group in state["pending"].values() for r in group.values() if r["name"] != m4["name"]]
         self.assertEqual((preview["name"], preview["date"], preview["kind"]), ("MiniMax-M5-Preview", "", "预览"))
 
+    def test_supported_models_as_embedded_html(self):
+        guide = (
+            "# Model Invocation\n### Supported Models\n\nOfficial Models\n\n"
+            + html_table("MiniMax-M4", "MiniMax-M4-Highspeed", "MiniMax-M3.1-Flash",
+                         "MiniMax-M3", "MiniMax-H3")
+            + "\n\nThird-Party Models\n\n"
+            + html_table("DeepSeek-Flash", "MiniMax-M88")
+            + "\n\n## Calling Example\n" + html_table("MiniMax-M99")
+        )
+        snapshot = read(guide)
+        self.assertEqual({r["name"] for r in snapshot.values()},
+                         {"MiniMax-M4", "MiniMax-M4-Highspeed", "MiniMax-M3.1-Flash", "MiniMax-M3"})
+        state = {"sources": {}, "pending": {}, "delivered": {}}
+        accept_snapshot(state, SOURCE, read(), CHECKED, [])
+        self.assertEqual(accept_snapshot(state, SOURCE, snapshot, CHECKED, []), 1)
+        highspeed = next(r for group in state["pending"].values() for r in group.values()
+                         if r["name"] == "MiniMax-M4-Highspeed")
+        self.assertEqual((highspeed["kind"], highspeed["date"]), ("开放 API", ""))
+
     def test_missing_table_is_failure(self):
-        for raw in ("<html>Just a moment</html>", GUIDE.replace("Supported Models", "Other")):
+        for raw in ("<html>Just a moment</html>", GUIDE.replace("Supported Models", "Other"),
+                    "# Model Invocation\n### Supported Models\nThird-Party Models\n"
+                    + html_table("MiniMax-M88")):
             with self.assertRaises(ValueError):
                 read(raw)
