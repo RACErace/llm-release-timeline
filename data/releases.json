@@ -6648,5 +6648,15 @@
     "source": "火山引擎方舟发布公告",
     "stage": "火山方舟 API",
     "url": "https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement#202612"
+  },
+  {
+    "date": "2026-12-16",
+    "kind": "发布",
+    "name": "Gemini Live 1",
+    "note": "Google 将 gemini-live-1 转为普遍可用（GA）：面向生产环境的实时对话音视频模型，免费层与付费层均可用，支持 Live Interactions API（WebRTC/WebSocket）与 BidiGenerateContent（WebSocket）；具备更强的多步工具完成、后台推理时的语音朗读与长多轮会话音色稳定，覆盖 70+ 语言与 2,000+ 预设音色。既有 gemini-4-live 继续可用且未公布下线日期；同日另发布全双工模型 Gemini Live Duplex 1（v1beta）。",
+    "org": "Google",
+    "source": "官方发布说明",
+    "stage": "Gemini Live API（含 Live Interactions API）",
+    "url": "https://aistudio.google.com/docs/changelog#12-16-2026"
   }
 ]
