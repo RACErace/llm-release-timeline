@@ -6658,5 +6658,15 @@
     "source": "官方发布说明",
     "stage": "Gemini Live API（含 Live Interactions API）",
     "url": "https://aistudio.google.com/docs/changelog#12-16-2026"
+  },
+  {
+    "date": "2026-12-16",
+    "kind": "发布",
+    "name": "Gemini Live Duplex 1",
+    "note": "Google 发布 gemini-live-duplex-1（v1beta）：全双工实时对话模型，仅通过 Live Interactions API（WebRTC 与 WebSocket）提供，免费层与付费层均可用但并发会话有分层上限、不适用常驻在线应用；可同时聆听、观看 1 FPS 摄像头或屏幕视频、异步思考并在同一时间线上连续发声，支持自然附和与平滑打断。",
+    "org": "Google",
+    "source": "官方发布说明",
+    "stage": "Gemini Live API（Live Interactions API，v1beta）",
+    "url": "https://aistudio.google.com/docs/changelog#12-16-2026"
   }
 ]
