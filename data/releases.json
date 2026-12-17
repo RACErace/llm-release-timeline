@@ -6678,5 +6678,15 @@
     "source": "Meta AI 官方发布公告",
     "stage": "Meta Model API（同步上线 LiveKit、Pipecat）",
     "url": "https://research.meta.ai/blog/muse-realtime-voice"
+  },
+  {
+    "date": "2026-12-17",
+    "kind": "发布",
+    "name": "Inkling Interaction",
+    "note": "Thinking Machines Lab 发布 Inkling Interaction：Inkling 2 家族（约 410B 总参数、约 11.6B 激活）的实时交互模型，持续聆听、观看并说话，可并行派生分支执行 agentic 任务（fork 式并行解码、MCP 工具调用与后台会话）；音频 token 率夺半至 10Hz，全双工数据扩至 400B tokens。先以 playground（美国 18+、免费、每日限量）向公众开放，Interaction API 以预览形式向设计伙伴开放，权重未开放。",
+    "org": "Thinking Machines Lab",
+    "source": "官方发布公告",
+    "stage": "Playground 公开预览 + Interaction API 预览（设计伙伴）",
+    "url": "https://thinkingmachines.ai/news/inkling-interaction/"
   }
 ]
