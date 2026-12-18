@@ -6698,5 +6698,16 @@
     "source": "官方发布说明",
     "stage": "Gemini API（Interactions / generateContent）与 AI Studio",
     "url": "https://aistudio.google.com/docs/changelog#12-18-2026"
+  },
+  {
+    "date": "2026-12-18",
+    "kind": "发布",
+    "name": "GPT-Live-1.2",
+    "note": "OpenAI 发布 GPT-Live-1.2：其最智能、声音最自然的语音模型，首次在 GPT-Live 家族原生支持全双工视频——在 ChatGPT 语音对话中可边听、边说、边看摄像头或共享屏幕画面，并把复杂推理交给前沿模型；开发者可通过 OpenAI API 使用（含全双工视频）。同批发布仅音频的 GPT-Live-1.2 Quip；GPT-Live-1.2 成为 Plus/Pro/Business/Enterprise 的 ChatGPT 与 Codex 默认语音模型。",
+    "org": "OpenAI",
+    "source": "官方发布公告",
+    "stage": "ChatGPT 与 OpenAI API",
+    "url": "https://openai.com/index/introducing-gpt-live-1-2",
+    "url2": "https://deploymentsafety.openai.com/gpt-live-1-2"
   }
 ]
