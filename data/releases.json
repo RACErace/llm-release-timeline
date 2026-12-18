@@ -6678,5 +6678,15 @@
     "source": "Meta AI 官方发布公告",
     "stage": "Meta Model API（同步上线 LiveKit、Pipecat）",
     "url": "https://research.meta.ai/blog/muse-realtime-voice"
+  },
+  {
+    "date": "2026-12-18",
+    "kind": "预览",
+    "name": "LongCat-2.6-Flash-Preview",
+    "note": "美团 LongCat 开放平台上线 LongCat-2.6-Flash-Preview：定位旗艦级性能与 Flash 级速度（响应与推理更快），并深度适配 Claude Code、Hermes、OpenClaw、OpenCode、Kilo Code 等开发环境。",
+    "org": "美团",
+    "source": "美团 LongCat 更新日志",
+    "stage": "LongCat API 开放平台",
+    "url": "https://longcat.chat/platform/docs/zh/ChangeLog.html#longcat-2-6-flash-preview-%E4%B8%8A%E7%BA%BF"
   }
 ]
