@@ -6709,5 +6709,15 @@
     "stage": "ChatGPT 与 OpenAI API",
     "url": "https://openai.com/index/introducing-gpt-live-1-2",
     "url2": "https://deploymentsafety.openai.com/gpt-live-1-2"
+  },
+  {
+    "date": "2026-12-18",
+    "kind": "开放权重",
+    "name": "Muse Glimmer 1.5",
+    "note": "Meta 发布 Muse Glimmer 1.5：沿用原版 Muse Glimmer 的 30B 稠密多模态架构，以 Apache 2.0 开放权重，可在受支持的 Mac 或配备单张消费级 GPU 的 PC 上本地运行；官方称其在 Agentic 与编码任务上达到此前需数千亿参数模型才能实现的性能，相较 Glimmer 1.0 是一次大幅跃升。",
+    "org": "Meta",
+    "source": "Meta AI 官方发布公告",
+    "stage": "开放权重（本地部署）",
+    "url": "https://research.meta.ai/blog/muse-glimmer-1-5"
   }
 ]
