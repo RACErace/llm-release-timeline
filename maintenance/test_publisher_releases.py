@@ -135,6 +135,24 @@ class PublisherReleaseTests(unittest.TestCase):
         self.assertTrue(collector.already_catalogued(weights, [dict(weights,
             url="https://huggingface.co/thinkingmachines/Inkling-2-Small")]))
 
+    def test_thinking_releases_keep_complete_inkling_names(self):
+        for name in ("Inkling Interaction", "Inkling 2 Mini Base"):
+            with self.subTest(name=name):
+                title = "Introducing " + name
+                index = (f'<a class="post-item-link" href="/news/example/"><h2>{title}</h2>'
+                         '<time datetime="2026-12-17"></time></a>')
+                article = (f'<main><h1>{title}</h1><article class="content">'
+                           f'<p>Today we launch {name}.</p></article></main>')
+                with patch.object(sources, "get", return_value=Mock(
+                    url="https://thinkingmachines.ai/news/example/", content=article.encode()
+                )):
+                    result, = parse("thinking-news", index)
+                self.assertEqual(result["model"], name)
+                saved = {"org": result["org"], "name": name, "kind": "开放权重",
+                         "date": result["date"], "url": result["url"]}
+                self.assertTrue(collector.already_catalogued(result, [saved]))
+                self.assertFalse(collector.already_catalogued(result, [dict(saved, name="Inkling 2")]))
+
     def test_malformed_sources_preserve_checkpoint_and_outbox(self):
         for ident in ("huawei-maas", "tencent-tokenhub", "bailian-releases", "thinking-news"):
             with self.subTest(ident=ident), tempfile.TemporaryDirectory() as temp:

@@ -1,6 +1,7 @@
 """Publisher changelogs: explicit dates and full model names, not product features."""
 
 import re
+from copy import copy
 from datetime import datetime
 from urllib.parse import quote
 
@@ -226,6 +227,61 @@ MISTRAL_ID = re.compile(rf"{MISTRAL_FAMILY}(?:-[a-z0-9][a-z0-9.]*)+", re.I)
 MODEL_AVAILABILITY = re.compile(r"\b(?:releas(?:e|ed)|availab(?:le|ility)|introduc(?:e|ing)|launch(?:ed|es)?)\b", re.I)
 
 
+# A release bullet can mention superseded/comparison IDs as well as new
+# IDs. Remove only those mentions, not the rest of the release paragraph.
+CODE_ID = r"`[\w.-]+`"
+REFERENCE_IDS = re.compile(
+    rf"\b(?:succeed(?:s|ing)|replac(?:es|ing)|compared (?:to|with)|"
+    rf"versus|vs\.?)\s+(?:both\s+)?{CODE_ID}"
+    rf"(?:\s*(?:,\s*(?:and\s+)?|\band\s+){CODE_ID})*"
+    rf"|{CODE_ID}(?=\s+(?:remains?|(?:is|are) still available)\b)",
+    re.I,
+)
+
+
+def without_reference_ids(value):
+    # Linked inline IDs are written as [`id`](url) in Gemini release notes.
+    value = re.sub(rf"\[({CODE_ID})\]\([^\s)]+\)", r"\1", value)
+    return REFERENCE_IDS.sub("", value)
+
+
+MISTRAL_PREVIEW = re.compile(r"\bin public preview\b", re.I)
+MISTRAL_PREVIEW_ROW = re.compile(
+    rf"([^(`]+?)\s*\(\s*`({MISTRAL_ID.pattern})`"
+    rf"(?:\s*/\s*`{MISTRAL_ID.pattern}`)*\s*\)\s*:",
+    re.I,
+)
+MISTRAL_NON_RELEASE = re.compile(r"will be|coming soon|deprecat|retir", re.I)
+
+
+def mistral_model_ids(block, title, lead):
+    marked = copy(block)
+    for code in marked.select("code, [data-code-inline=true]"):
+        if code.parent is not None:
+            code.replace_with(f"`{text(code)}`")
+    candidates = without_reference_ids(text(marked))
+    if MODEL_AVAILABILITY.search(lead):
+        return set(re.findall(rf"`({MISTRAL_ID.pattern})`", candidates, re.I))
+
+    # In a grouped preview, the availability sentence can be immediately
+    # before the list and each row contains one model and its API aliases.
+    if block.name != "li" or block.parent.name not in {"ul", "ol"} or not MISTRAL_PREVIEW.search(title):
+        return set()
+    intro = block.parent.find_previous_sibling()
+    if intro and intro.name in {"h2", "h3"}:
+        intro = intro.find_previous_sibling()
+    row = MISTRAL_PREVIEW_ROW.match(candidates)
+    if not row or not intro or intro.name != "p":
+        return set()
+    intro_text = text(intro)
+    name = r"(?<![\w-])" + re.escape(row[1].strip()) + r"(?![\w-])"
+    if (MISTRAL_PREVIEW.search(intro_text) and MODEL_AVAILABILITY.search(intro_text)
+            and not MISTRAL_NON_RELEASE.search(intro_text)
+            and re.search(name, title, re.I) and re.search(name, intro_text, re.I)):
+        return {row[2]}  # One model per named row; slash-separated IDs are aliases.
+    return set()
+
+
 MISTRAL_NEW_CARD = re.compile(r"^/resources/release-notes/(\d{4}-\d{2}-\d{2})-[a-z0-9-]+/?$")
 
 
@@ -274,7 +330,9 @@ def mistral(soup, url, fetch, cutoff):
     for href, title, day, eligible in mistral_cards(soup):
         if not eligible:
             continue
-        if not re.match(rf"{MISTRAL_FAMILY}(?:[- ]|$)", title, re.I) or not MODEL_AVAILABILITY.search(title):
+        if not re.match(rf"{MISTRAL_FAMILY}(?:[- ]|$)", title, re.I) or not (
+            MODEL_AVAILABILITY.search(title) or MISTRAL_PREVIEW.search(title)
+        ):
             continue
         if not announcement_in_scope(title) or re.search(r"\b(?:moderat\w*|audio|transcri\w*|deprecat\w*|pricing)\b", title, re.I):
             continue
@@ -292,10 +350,10 @@ def mistral(soup, url, fetch, cutoff):
             if block.name == "li" and block.find("p"):
                 continue
             lead = text(block)
-            if not MODEL_AVAILABILITY.search(lead) or re.search(r"will be|coming soon|deprecat|retir", lead, re.I):
+            if MISTRAL_NON_RELEASE.search(lead):
                 continue
-            for name in sorted({text(code) for code in block.select("code, [data-code-inline=true]")}):
-                if not MISTRAL_ID.fullmatch(name) or not announcement_in_scope(name):
+            for name in sorted(mistral_model_ids(block, title, lead)):
+                if not announcement_in_scope(name):
                     continue
                 if re.search(r"audio|video|tts|transcri|moderat|computer-use", name, re.I):
                     continue
@@ -320,11 +378,12 @@ def markdown_releases(raw, url, provider):
         # parameters, prices, comparisons, or promised future availability.
         for bullet in re.split(r"(?m)^(?:\*|-)[ \t]+", body)[1:]:
             lead = re.split(r"\n(?=\s*[-*]\s)", bullet, maxsplit=1)[0]
+            candidates = without_reference_ids(lead)
             if provider == "Google":
-                names = re.findall(r"`(gemini-[\w.-]+)`", lead)
+                names = re.findall(r"`(gemini-[\w.-]+)`", candidates)
             else:
-                names = re.findall(r"`((?:mistral|magistral|ministral|codestral|devstral|leanstral)[\w.-]*)`", lead, re.I)
-            if not re.search(r"releas|available|introduc|launch", lead, re.I) or re.search(r"deprecat|retir|price|pricing update|shut down", lead.split("\n", 1)[0], re.I):
+                names = re.findall(r"`((?:mistral|magistral|ministral|codestral|devstral|leanstral)[\w.-]*)`", candidates, re.I)
+            if not re.search(r"releas|available|introduc|launch", lead, re.I) or re.search(r"deprecat|retir|price|pricing update|standard pricing|shut down", lead.split("\n", 1)[0], re.I):
                 continue
             for name in sorted(set(names)):
                 if not announcement_in_scope(name) or re.search(r"embedding|decision|image|video|audio|tts|transcri|robotics|computer-use", name, re.I):

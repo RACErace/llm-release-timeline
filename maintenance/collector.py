@@ -89,7 +89,8 @@ def already_catalogued(row, records):
                 return True
             continue
         if (
-            row["source"] in {"openai", "gemini", "mercury"}
+            (row["source"] in {"openai", "gemini", "mercury"}
+             or (row["source"] == "thinking-news" and kind == "开放权重"))
             and row["kind"] == "发布" and row["date"] == record["date"]
             and model and model == normalized(name, hub=True)
             and row["url"].rstrip("/") in {

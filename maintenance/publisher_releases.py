@@ -152,7 +152,7 @@ def thinking_releases(soup, url, get):
         if not title:
             raise ValueError("missing Thinking Machines news title")
         title = text(title)
-        match = re.match(r"(?:Introducing\s+)?(Inkling(?:[- ]\d+)?(?:[- ]Small)?)\b", title, re.I)
+        match = re.match(r"(?:Introducing\s+)?(Inkling(?:[- ]\d+)?(?:[- ](?:Small|Mini|Base|Interaction))*)\b", title, re.I)
         if not match:
             continue
         name = match[1].replace("-", " ")

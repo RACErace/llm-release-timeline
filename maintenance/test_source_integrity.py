@@ -201,6 +201,70 @@ class ReleaseNoteTests(unittest.TestCase):
         item, = page("gemini-api", md)
         self.assertEqual((item["model"], item["kind"]), ("gemini-4-hydrogen", "发布"))
 
+    def test_gemini_helium_replaces_hydrogen(self):
+        md = """# Release notes
+
+## December 18, 2026 {#12-18-2026}
+
+* **Gemini Helium (`gemini-helium`) generally available (GA)**: Released
+  [Gemini Helium](/docs/models/gemini-helium) (`gemini-helium`) on both tiers.
+  Succeeding `gemini-4-hydrogen`, Helium delivers higher efficiency.
+"""
+        item, = page("gemini-api", md)
+        self.assertEqual((item["model"], item["kind"], item["date"]),
+                         ("gemini-helium", "发布", "2026-12-18"))
+        self.assertTrue(item["url"].endswith("#12-18-2026"))
+
+    def test_gemini_live_retains_both_launches_but_not_the_active_legacy_model(self):
+        md = """# Release notes
+
+## December 16, 2026 {#12-16-2026}
+
+* **Gemini Live 1 (`gemini-live-1`) generally available (GA)**: Released
+  Gemini Live 1 on both the Free and Paid tiers.
+  [`gemini-4-live`](/docs/models/gemini-4-live) remains active with no
+  announced shutdown date for existing integrations.
+* **Gemini Live Duplex 1 (`gemini-live-duplex-1`)**: Released Gemini Live
+  Duplex 1 on the Live Interactions API.
+"""
+        self.assertEqual({item["model"] for item in page("gemini-api", md)},
+                         {"gemini-live-1", "gemini-live-duplex-1"})
+
+    def test_gemini_single_bullet_keeps_each_new_model(self):
+        md = """# Release notes
+
+## December 19, 2026
+
+* Compared to `gemini-old`, we launched `gemini-new-a` and `gemini-new-b`.
+  We also released `gemini-new-c`, replacing `gemini-older-a` and `gemini-older-b`.
+"""
+        items = page("gemini-api", md)
+        self.assertEqual([item["model"] for item in items],
+                         ["gemini-new-a", "gemini-new-b", "gemini-new-c"])
+        self.assertEqual(len({collector.event_id(item) for item in items}), 3)
+
+    def test_mistral_releases_skip_old_models_in_markdown_and_html(self):
+        cfg = source("mistral-api")
+        lead = ("Released `mistral-large-5` and `mistral-small-5`, "
+                "replacing `mistral-large-4` and `mistral-small-4`.")
+        md = f"# Changelog\n\n## 2026-12-18\n\n- {lead}\n"
+        expected = ["mistral-large-5", "mistral-small-5"]
+        self.assertEqual([item["model"] for item in
+                          sources.page_items(dict(cfg, format="markdown"), md)], expected)
+
+        route = "/resources/release-notes/2026-12-18-mistral-models"
+        index = (f'<main><div><a href="{route}"></a><div>'
+                 '<p class="text-eyebrow">December 18, 2026</p><span>Models</span></div>'
+                 '<p class="text-body-large">Mistral Large 5 and Small 5 released</p></div></main>')
+        body = ("Released <code>mistral-large-5</code> and "
+                '<span data-code-inline="true">mistral-small-5</span>, '
+                "replacing <code>mistral-large-4</code> and <code>mistral-small-4</code>.")
+        response = SimpleNamespace(url="https://docs.mistral.ai" + route,
+                                   content=f"<main><article><p>{body}</p></article></main>".encode())
+        with patch.object(sources, "get", return_value=response):
+            items = list(sources.page_items(cfg, index, since="2026-12-18"))
+        self.assertEqual([item["model"] for item in items], expected)
+
     def test_gemini_markdown_date_anchors(self):
         for heading, expected_anchor in (
             ("December 10, 2026 {#12-10-2026}", "12-10-2026"),
@@ -218,6 +282,41 @@ class ReleaseNoteTests(unittest.TestCase):
                 item, = page("gemini-api", md)
                 self.assertEqual((item["date"], item["model"]), ("2026-12-10", "gemini-4-hydrogen"))
                 self.assertEqual(item["url"], source("gemini-api")["url"].removesuffix(".md") + "#" + expected_anchor)
+
+    def test_gemini_pricing_only_bullet_is_not_a_release(self):
+        md = """# Release notes
+## December 1, 2026
+* **Gemini Carbon and Gemini 4 Argon standard pricing**: Introductory pricing for
+  `gemini-4-carbon` and `gemini-4-argon` ended yesterday. Paid-tier rates are now available.
+"""
+        self.assertEqual(page("gemini-api", md), [])
+
+    def test_mistral_grouped_public_preview_uses_named_rows_not_api_aliases(self):
+        route = "/resources/release-notes/2026-12-17-mistral-5-nano-and-flash-public-preview"
+        index = (f'<main><div><a href="{route}"></a><div>'
+                 '<p class="text-eyebrow">December 17, 2026</p><span>Models</span></div>'
+                 '<p class="text-body-large">Mistral 5 Nano and Mistral 5 Flash in Public Preview</p></div></main>')
+        body = """<main><article>
+          <p>Mistral 5 Nano and Mistral 5 Flash are available in Public Preview on the API.</p>
+          <h2>Key capabilities</h2>
+          <ul>
+            <li><strong>Mistral 5 Nano (</strong><span data-code-inline="true">mistral-5-nano</span>
+              / <code>mistral-5-0-nano</code>): 95B total.</li>
+            <li>Mistral 5 Flash (<code>mistral-5-flash</code> / <code>mistral-5-0-flash</code>): 422B total.</li>
+            <li>Mistral 4 (<code>mistral-4</code>): earlier model for comparison.</li>
+          </ul>
+        </article></main>"""
+        cfg = source("mistral-api")
+        for intro, expected in (("are available", {"mistral-5-nano", "mistral-5-flash"}),
+                                ("will be available", set())):
+            with self.subTest(intro=intro):
+                response = SimpleNamespace(url="https://docs.mistral.ai" + route,
+                                           content=body.replace("are available", intro).encode())
+                with patch.object(sources, "get", return_value=response):
+                    items = list(sources.page_items(cfg, index, since="2026-12-17"))
+                self.assertEqual({item["model"] for item in items}, expected)
+                self.assertEqual(len(items), len(expected))
+                self.assertTrue(all(item["kind"] == "预览" for item in items))
 
     def test_mistral_html_migration_only_fetches_new_first_party_releases(self):
         def card(slug, title, day, labels=("What's new", "Models")):
