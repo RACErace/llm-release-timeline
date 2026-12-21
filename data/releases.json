@@ -6762,5 +6762,16 @@
     "stage": "Claude API / AWS / Google Cloud / Microsoft Foundry",
     "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
     "url2": "https://platform.claude.com/docs/en/models/opus-5-6/overview"
+  },
+  {
+    "date": "2026-12-21",
+    "kind": "发布",
+    "name": "Claude Sonnet 5.6",
+    "note": "Anthropic 发布 Claude Sonnet 5.6（claude-sonnet-5-6）：面向边界明确的编程、代理与企业负载，速度更快，定价每百万词元输入 2、输出 10 美元（为 Opus 5.6 的一半）；1M 上下文、128K 最大输出，自适应思考常开、默认 effort 为 medium；在 Claude API、Claude Platform on AWS、Google Cloud（Anthropic 托管）与 Microsoft Foundry 提供，并成为 Claude 免费版的默认模型。",
+    "org": "Anthropic",
+    "source": "Anthropic 发布公告",
+    "stage": "Claude API / AWS / Google Cloud / Microsoft Foundry",
+    "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "url2": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview"
   }
 ]
