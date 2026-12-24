@@ -6794,5 +6794,15 @@
     "source": "官方更新日志",
     "stage": "Kimi Code（模型 ID k3.2-flash）",
     "url": "https://www.kimi.com/code/docs/en/kimi-code/whats-new.html#k3-2-flash-is-live-december-21-2026"
+  },
+  {
+    "date": "2026-12-23",
+    "kind": "发布",
+    "name": "Sage-NCP-Preview-9B-Instruct",
+    "note": "上海人工智能实验室（InternLM）发布 Sage-NCP-Preview-9B-Instruct：8.9B 稠密语言模型，262,144 词元上下文，英中双语，Apache 2.0 开放权重。",
+    "org": "上海人工智能实验室",
+    "source": "官方模型卡",
+    "stage": "开放权重（Hugging Face）",
+    "url": "https://huggingface.co/internlm/Sage-NCP-Preview-9B-Instruct"
   }
 ]
