@@ -73,6 +73,32 @@ class StepFunPricingTests(unittest.TestCase):
         self.assertEqual({r["name"]: r["date"] for r in rows}, {"Step 5": "2026-11-30", "Step 6": ""})
         self.assertEqual(accept_snapshot(state, SOURCE, read(future), CHECKED, records), 0)
 
+    def test_billing_period_column_and_third_party_pricing(self):
+        # December 24: the multimodal table added a billing period column.
+        old, rest = TABLE.split("### Pricing for Reasoning Models", 1)
+        new = old.replace("| Model | Billing unit |", "| Model | Billing period | Billing unit |")
+        new = new.replace("| :- | :- | :- | :- | :- |", "| :- | :- | :- | :- | :- | :- |")
+        new = new.replace("| 1M tokens |", "| All day | 1M tokens |")
+        new += ("| `deepseek-v4.1-flash` | Off-peak | 1M tokens | $0.15 | $0.003 | $0.60 |\n"
+                "| `deepseek-v4.1-flash` | Peak | 1M tokens | $0.30 | $0.006 | $1.20 |\n")
+        new += "### Pricing for Reasoning Models" + rest
+        self.assertEqual(read(TABLE), read(new))
+        future = new.replace("### Pricing for Reasoning Models",
+                             "| `step-6` | All day | 1M tokens | $1 | $0.1 | $2 |\n"
+                             "### Pricing for Reasoning Models")
+        state = {"sources": {}, "pending": {}, "delivered": {}}
+        records = [PREVIEW_RECORD]
+        accept_snapshot(state, SOURCE, read(TABLE), CHECKED, records)
+        self.assertEqual(accept_snapshot(state, SOURCE, read(new), CHECKED, records), 0)
+        self.assertEqual(accept_snapshot(state, SOURCE, read(future), CHECKED, records), 1)
+        rows = [r for group in state["pending"].values() for r in group.values()]
+        self.assertEqual({r["name"]: r["date"] for r in rows}, {"Step 5": "2026-11-30", "Step 6": ""})
+
+    def test_empty_required_pricing_table_is_not_a_success(self):
+        invalid = TABLE.replace("| `step-3.5-flash-2603` | 1M tokens | $0.10 | $0.30 |\n", "")
+        with self.assertRaises(ValueError):
+            read(invalid)
+
     def test_interstitial_or_missing_reasoning_table_fails(self):
         for invalid in ("<html>Just a moment</html>", TABLE.replace("### Pricing for Reasoning Models",
                                                                     "### Something else")):

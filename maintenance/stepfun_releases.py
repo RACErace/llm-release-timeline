@@ -31,14 +31,21 @@ def api_releases(markdown, url):
             header = False
         if section not in SECTIONS:
             continue
-        if line.startswith("|") and [cell.strip() for cell in line.split("|")[1:-1]][:2] == [
-            "Model", "Billing unit",
-        ]:
-            tables.add(section)
-            header = True
-            continue
+        if line.startswith("|"):
+            columns = [cell.strip() for cell in line.split("|")[1:-1]]
+            # The official catalogue added a Billing period column for
+            # peak/off-peak pricing, including third-party API offerings.
+            # Identify the same pricing table in either layout.
+            if columns[:2] == ["Model", "Billing unit"] or columns[:3] == [
+                "Model", "Billing period", "Billing unit",
+            ]:
+                header = True
+                continue
         row = ROW_ID.match(line)
-        if not header or not row or not MODEL_ID.fullmatch(ident := row[1]) or ident in seen:
+        if not header or not row or not MODEL_ID.fullmatch(ident := row[1]):
+            continue
+        tables.add(section)
+        if ident in seen:
             continue
         seen.add(ident)
         suffixes = ident.split("-")[1:]
