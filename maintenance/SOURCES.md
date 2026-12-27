@@ -6,9 +6,10 @@
 
 | 来源 | 读取内容 |
 | --- | --- |
-| 阿里云百炼「模型上架与更新」 | 按条目日期识别 Qwen、QwQ、QVQ 的 API 发布，区分预览版；同日多个地区上架合为一条线索 |
+| 阿里云百炼「模型上架与更新」 | 逐个读取同一日期下的型号和说明。包括支持文本交互的 Qwen-Audio Live 与 Realtime 对话版，跳过单纯转写、合成和图片生成产品。同日多个地区上架合为一条线索 |
+| [蚂蚁百灵开发者日志](https://developer.ant-ling.com/zh-CN/docs/getting-started/changelog/) | 读取有日期的 Ling、Ring 开源和 API 上线记录。同步开放时以权重为主，保留原文供核实 API。首次只检查近三天 |
 | 华为云 MaaS「模型发布公告」 | openPangu / Pangu 的语言模型预置服务；不把其他厂商模型在华为云上架算作华为发布 |
-| 腾讯云 TokenHub「产品动态」 | 腾讯 Hy / Hunyuan 模型的上线日期；不采集其他厂商转售、价格和套餐调整 |
+| 腾讯云 TokenHub「产品动态」 | 读取腾讯 Hy / Hunyuan 模型的上线日期和明确写出新旧型号的升级公告。调用别名不变也可产生版本更新线索 |
 | Thinking Machines Lab 新闻及官方模型仓 | 首次发布与之后的权重开放分别识别；持续读取原公告中的带日期更新 |
 | Agnes AI 官方模型仓 | 完整语言或原生多模态模型权重及发布方模型卡 |
 | Google Gemini API 更新日志 | 当前 AI Studio 官方日志；保留完整型号、日期和发布阶段，不把图像、视频、Embedding 或 Decision 专用模型混入语言模型 |

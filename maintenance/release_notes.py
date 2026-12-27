@@ -80,7 +80,8 @@ def kimi(soup, url):
         if not names:
             raise ValueError("missing model name in Kimi launch")
         for name in names:
-            yield Release(name, english_date(text(stamp)), stage(name), url + "#" + quote(h["id"]), body)
+            # Kimi Code access alone does not establish general API availability.
+            yield Release(name, english_date(text(stamp)), stage(name, "发布"), url + "#" + quote(h["id"]), body)
 
 
 def xai(soup, url):
@@ -104,7 +105,10 @@ def xai(soup, url):
         previous = month
     for h in main.select("h3[id]"):
         title = text(h)
-        if not re.match(r"Grok[- ]\d", title, re.I) or re.search(r"retir|deprecat|\bin the EU\b", title, re.I):
+        voice = re.fullmatch(r"Grok Voice \d+(?:\.\d+)* is available", title, re.I)
+        if not voice and not re.match(r"Grok[- ]\d", title, re.I):
+            continue
+        if re.search(r"retir|deprecat|\bin the EU\b", title, re.I):
             continue
         month = h.find_previous("h2")
         year = years.get(id(month))
@@ -380,7 +384,8 @@ def markdown_releases(raw, url, provider):
             lead = re.split(r"\n(?=\s*[-*]\s)", bullet, maxsplit=1)[0]
             candidates = without_reference_ids(lead)
             if provider == "Google":
-                names = re.findall(r"`(gemini-[\w.-]+)`", candidates)
+                # The Gemini API CLI executable is also typeset as an inline ID.
+                names = re.findall(r"`(gemini-(?!api`)[\w.-]+)`", candidates)
             else:
                 names = re.findall(r"`((?:mistral|magistral|ministral|codestral|devstral|leanstral)[\w.-]*)`", candidates, re.I)
             if not re.search(r"releas|available|introduc|launch", lead, re.I) or re.search(r"deprecat|retir|price|pricing update|standard pricing|shut down", lead.split("\n", 1)[0], re.I):

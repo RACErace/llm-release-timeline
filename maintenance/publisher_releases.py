@@ -110,6 +110,14 @@ TENCENT_MODEL = re.compile(r"\b(?:Hy\d+(?:\.\d+)?(?:[- ](?:flash|preview|pro|lit
 
 def tencent_releases(soup, url):
     for row in named_tables(soup, ("动态名称", "动态描述", "发布时间")):
+        if row["动态名称"] == "模型升级":
+            # TokenHub can replace the model behind an unchanged API alias.
+            change = re.match(r"(.+?)\s*已升级为\s*(.+?)(?=[，。,]|$)", row["动态描述"])
+            if change and all(TENCENT_MODEL.fullmatch(name) for name in change.groups()):
+                old, new = change.groups()
+                if old.casefold() != new.casefold():
+                    yield Release(new, iso(row["发布时间"]), "版本更新", url, row["动态描述"])
+            continue
         if "新增支持" not in row["动态名称"]:
             continue
         for match in TENCENT_MODEL.finditer(row["动态描述"]):
@@ -119,6 +127,7 @@ def tencent_releases(soup, url):
 
 
 QWEN_MODEL = re.compile(r"^(?:qwen(?![- ]?(?:image|audio|tts|asr|omni-realtime))|qwq|qvq)", re.I)
+QWEN_DIALOGUE = re.compile(r"qwen-audio-\d+(?:\.\d+)*-(?:live|realtime-(?:flash|plus))", re.I)
 
 
 def bailian_releases(soup, url):
@@ -130,17 +139,51 @@ def bailian_releases(soup, url):
         if not heading:
             raise ValueError("missing Model Studio release date")
         stamp = iso(text(heading))
-        for body in update.select(".rkb-update-body"):
-            model = body.find("h4")
-            if not model or not QWEN_MODEL.search(text(model)):
-                continue
+        for model in update.select(".rkb-update-body h4"):
             name = text(model)
-            link = next((a for a in body.select("a[href]")
+            if not (QWEN_MODEL.search(name) or QWEN_DIALOGUE.fullmatch(name)):
+                continue
+            # Several models can share one dated body. Keep links and evidence local.
+            parts, links, tags = [name], [], set()
+            for node in model.find_next_siblings():
+                if node.name == "h4":
+                    break
+                if "rkb-update-tags" in node.get("class", ()):
+                    tags.update(text(t) for t in node.select("span"))
+                parts.append(text(node))
+                links.extend([node] if node.name == "a" and node.has_attr("href") else node.select("a[href]"))
+            if tags & {"语音识别", "语音合成", "音频打标", "图片生成"}:
+                continue
+            link = next((a for a in links
                          if re.sub(r"[-\s]", "", text(a)).casefold()
                          == re.sub(r"[-\s]", "", name).casefold()), None)
             target = first_party(url, link["href"]) if link else url + "#" + update["id"]
             kind = "预览" if re.search(r"preview|预览", name, re.I) else "开放 API"
-            yield Release(name, stamp, kind, target, text(body))
+            yield Release(name, stamp, kind, target, " ".join(parts))
+
+
+def ant_ling_releases(soup, url):
+    dates = soup.select("main time")  # The footer has a separate last-modified date.
+    if not dates:
+        raise ValueError("missing Ant Ling changelog")
+    for stamp in dates:
+        when = datetime.strptime(text(stamp), "%Y 年 %m 月 %d 日").date().isoformat()
+        updates = stamp.find_next_sibling("ul")
+        if not updates or not updates.li:
+            raise ValueError("missing Ant Ling updates for " + when)
+        for entry in updates.find_all("li", recursive=False):
+            note = text(entry)
+            match = re.match(r"(开源并上线|开源发布|上线|发布)(?:(?:原生)?多模态模型)?\s*"
+                             r"((?:Ling|Ring)-\d+(?:\.\d+)*(?:-\w+)*)(?=[\s，。]|$)", note, re.ASCII)
+            if not match:
+                continue
+            if match[1].startswith("开源"):
+                kind = "开放权重"
+            elif re.search(r"API 调用|API，兼容", note):
+                kind = "开放 API"
+            else:
+                continue
+            yield Release(match[2], when, kind, url, note)
 
 
 def thinking_releases(soup, url, get):
@@ -187,6 +230,9 @@ def thinking_releases(soup, url, get):
                 yield Release(name, when, "开放权重", target, update[2])
 
 
+GLM_VERSION = r"GLM-\d+(?:\.\d+)+(?:-(?:Flash|Plus|Pro|Air))?"
+
+
 def zai_autoclaw_models(soup, url):
     """Only named GLM releases explicitly available through Coding Plan."""
     cards = soup.select("article.blog-card")
@@ -199,14 +245,18 @@ def zai_autoclaw_models(soup, url):
             raise ValueError("missing AutoClaw model card title or excerpt")
         target = first_party(url, link["href"])
         path = urlsplit(target).path
-        # The complete official slug, not a version prefix inside a product name.
-        match = re.fullmatch(r"/en/blog/model/(GLM-\d+(?:\.\d+)+(?:-(?:Flash|Plus|Pro|Air))?)/?",
-                             path, re.I)
+        # Archived articles can move to UUIDs. Require the same complete version
+        # at the start of both the launch title and excerpt in that case.
+        match = re.fullmatch(rf"/en/blog/model/({GLM_VERSION})/?", path, re.I)
+        excerpt = text(lead)
+        if re.fullmatch(r"/en/blog/model/[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/?", path, re.I):
+            match = re.match(rf"(?:Meet )?({GLM_VERSION})(?=\s|$)", text(link), re.I)
+            if not match or not re.match(re.escape(match[1]) + r"(?=[,\s]|$)", excerpt, re.I):
+                continue
         if not match:
             continue
         name = match[1].upper().replace("-FLASH", "-Flash").replace(
             "-PLUS", "-Plus").replace("-PRO", "-Pro").replace("-AIR", "-Air")
-        excerpt = text(lead)
         if not re.search(r"(?<![\w-])" + re.escape(name) + r"(?![\w.-])", text(link) + " " + excerpt, re.I):
             continue
         if not (
@@ -226,5 +276,6 @@ PARSERS = {
     "huawei-maas": huawei_releases,
     "tencent-tokenhub": tencent_releases,
     "bailian-releases": bailian_releases,
+    "ant-ling": ant_ling_releases,
     "zai-autoclaw-models": zai_autoclaw_models,
 }

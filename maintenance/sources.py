@@ -34,7 +34,7 @@ MODEL = re.compile(
     re.IGNORECASE,
 )
 LAUNCH = re.compile(
-    r"introduc|launch|releas|unveil|announc|debut|availab|publish|open[- ](?:weight|sourc)|new model|发布|上线|推出|开放|升级|lanzamiento|lanzamos|presenta",
+    r"introduc|launch|\breleas|unveil|announc|debut|availab|publish|open[- ](?:weight|sourc)|new model|发布|上线|推出|开放|升级|lanzamiento|lanzamos|\bpresenta(?:n|mos)?\b",
     re.IGNORECASE,
 )
 RETIRED = re.compile(
@@ -503,7 +503,20 @@ def model_card(source, row):
 
 
 def verify_hub_item(source, row, item):
-    evidence = hub_release_evidence(row, model_card(source, row))
+    card = model_card(source, row)
+    # The public HF listing omits config. Only resolve a named weights claim,
+    # and verify its architecture and lineage against the exact card revision.
+    if (source["channel"] == "huggingface" and not row.get("gated") and "config" not in row
+            and HF_REVISION.fullmatch(row.get("sha") or "")
+            and re.search(r"\bwe release\s+" + re.escape(item["model"]) + r",\s+with model weights\b", card, re.I)):
+        base = "https://huggingface.co/api/models/" + quote(row["id"])
+        detail = get(f"{base}/revision/{row['sha']}").json()
+        if detail.get("sha") != row["sha"] or detail.get("id") != row["id"]:
+            raise ValueError("unexpected Hugging Face model revision")
+        if not hub_metadata_in_scope(detail):
+            return None
+        row = detail
+    evidence = hub_release_evidence(row, card)
     if not evidence:
         return None
     item["base_evidence"] = clean(evidence)

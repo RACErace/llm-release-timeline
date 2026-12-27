@@ -227,6 +227,8 @@ def documented_package(row, card):
         return ""
     named = r"[- ]".join(re.escape(part) for part in name.split("-"))
     for paragraph in card.split("\n\n"):
+        if re.search(r"\bwe release\s+" + named + r",\s+with model weights\b", paragraph, re.I):
+            return paragraph.strip()[:260]
         if re.search(r"(?<![\w-])" + named + r"\s+is (?:a|an)\b", paragraph, re.I) and re.search(
             r"\b(?:this release provides|we release)\s+(?:BF16 |FP32 )?weights\b", paragraph, re.I
         ):
@@ -268,7 +270,9 @@ def hub_release_evidence(row, card):
     stage = re.search(r"\bTraining Stage\s*:\s*([^\n|]+)", card, re.I)
     if stage and re.search(r"post[- ]?training|fine[- ]?tun|distill|align|reinforcement", stage[1], re.I):
         return ""
-    if not stage and DERIVED_CLAIM.search(card):
+    # Deployment examples can adapt commands without adapting any weights.
+    lineage = re.sub(r"\bcommands are adapted from\b", "", card, flags=re.I)
+    if not stage and DERIVED_CLAIM.search(lineage):
         return ""
     if native:
         return native[0]

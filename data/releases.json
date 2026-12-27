@@ -5697,6 +5697,15 @@
     "source": "官方模型目录"
   },
   {
+    "date": "2026-09",
+    "org": "ByteDance",
+    "name": "Doubao-Seed-Evolving",
+    "kind": "版本更新",
+    "note": "火山方舟 9 月公告记录长程任务执行、异步子任务验收和跨应用办公协作等改进。统一调用标识仍为 doubao-seed-evolving。",
+    "url": "https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement#202609",
+    "source": "火山方舟模型发布公告"
+  },
+  {
     "date": "2026-09-01",
     "org": "Anthropic",
     "name": "Claude Fable 5.1 / Mythos 5.1",
@@ -5995,6 +6004,16 @@
     "source": "官方原文"
   },
   {
+    "date": "2026-10-13",
+    "org": "Liquid AI",
+    "name": "LFM2.5-24B-A2B-Base / LFM2.5-24B-A2B",
+    "kind": "开放权重",
+    "note": "Liquid AI 同时开放预训练基座和后训练推理版。相比 LFM2-24B-A2B，词表和上下文窗口扩大，预训练规模提升至 33T 词元。",
+    "url": "https://www.liquid.ai/blog/lfm2-5-24b-a2b",
+    "source": "Liquid AI 发布公告",
+    "url2": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B"
+  },
+  {
     "date": "2026-10-14",
     "org": "xAI",
     "name": "Grok Voice 3.0",
@@ -6042,6 +6061,15 @@
     "url2": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
   },
   {
+    "date": "2026-10-16",
+    "org": "NVIDIA",
+    "name": "NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+    "kind": "开放权重",
+    "note": "NVIDIA 开放 4B 循环语言模型的 BF16 权重。模型在推理时重复使用同一组网络层，按任务调整计算量。日期取官方模型卡的正式发布日期。",
+    "url": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+    "source": "NVIDIA 官方模型卡"
+  },
+  {
     "date": "2026-10-17",
     "org": "DeepSeek",
     "name": "DeepSeek-V4.1-Flash-1017",
@@ -6081,6 +6109,16 @@
     "stage": "Kimi Code 全量可用"
   },
   {
+    "date": "2026-10-23",
+    "org": "MiniMax",
+    "name": "MiniMax-M3.1-Flash",
+    "kind": "开放权重",
+    "note": "10 月 19 日先开放 API，首发公告预告稍后开放权重。10 月 23 日的官方模型仓提交已含完整权重，当天已有公开讨论。",
+    "url": "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash/commit/54e4e69dfc452b1e94a426c24a4fdeeaa8e3ad5e",
+    "source": "MiniMax 官方权重提交与发布公告",
+    "url2": "https://www.minimax.io/blog/minimax-m31f"
+  },
+  {
     "date": "2026-10-24",
     "org": "Moonshot",
     "name": "Kimi K3.1 Pro",
@@ -6110,6 +6148,16 @@
     "url": "https://www.liquid.ai/blog/lfm3",
     "source": "Liquid AI 发布公告",
     "url2": "https://huggingface.co/LiquidAI/LFM3-1.7B-Base"
+  },
+  {
+    "date": "2026-10-27",
+    "org": "Alibaba",
+    "name": "Qwen-Audio-3.1-Realtime-Flash",
+    "kind": "开放 API",
+    "note": "QwenCloud 上线实时双工对话模型 qwen-audio-3.1-realtime-flash，支持文本和音频输入输出、工具调用与联网搜索。",
+    "url": "https://docs.qwencloud.com/changelog/models",
+    "source": "QwenCloud 上架日志与模型文档",
+    "url2": "https://docs.qwencloud.com/models/qwen-audio-3-1-realtime-flash"
   },
   {
     "date": "2026-10-28",
@@ -6225,6 +6273,15 @@
     "url2": "https://thinkingmachines.ai/model-card/inkling-2-small/"
   },
   {
+    "date": "2026-11-05",
+    "org": "蚂蚁集团",
+    "name": "Ling-3.2-flash",
+    "kind": "开放 API",
+    "note": "百灵平台上线原生多模态模型 Ling-3.2-flash，支持文本、图像和视频输入，可通过 OpenAI 和 Anthropic 兼容接口调用。12 月 7 日另有权重开放记录。",
+    "url": "https://developer.ant-ling.com/zh-CN/docs/getting-started/changelog/",
+    "source": "蚂蚁百灵开发者日志 v2.0.6"
+  },
+  {
     "date": "2026-11-06",
     "kind": "研究公开",
     "name": "LexisLM-500M / LexisLM-1B",
@@ -6331,6 +6388,34 @@
     "url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-8B-instruct"
   },
   {
+    "date": "2026-11-12",
+    "org": "NVIDIA",
+    "name": "Nemotron-Labs-Sigma-3B",
+    "kind": "开放权重",
+    "note": "NVIDIA 开放 3B 连续扩散语言模型的预训练基座。模型通过多步去噪并行生成文本块，上下文为 4096 词元。",
+    "url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B",
+    "source": "NVIDIA 官方基座模型卡"
+  },
+  {
+    "date": "2026-11-12",
+    "org": "NVIDIA",
+    "name": "Nemotron-Labs-Sigma-8B",
+    "kind": "开放权重",
+    "note": "NVIDIA 开放 8B 连续扩散语言模型的预训练基座。模型通过多步去噪并行生成文本块，上下文为 4096 词元。",
+    "url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-8B",
+    "source": "NVIDIA 官方基座模型卡"
+  },
+  {
+    "date": "2026-11-12",
+    "org": "NVIDIA",
+    "name": "Nemotron-Labs-Sigma-3B-instruct",
+    "kind": "开放权重",
+    "note": "NVIDIA 同日开放基于自有 Nemotron-Labs-Sigma-3B 的指令微调版，支持多轮对话，上下文为 8192 词元。",
+    "url": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B-instruct",
+    "source": "NVIDIA 官方指令模型卡",
+    "url2": "https://huggingface.co/nvidia/Nemotron-Labs-Sigma-3B"
+  },
+  {
     "date": "2026-11-15",
     "org": "Agnes AI",
     "name": "Agnes 2.5 Pro Theta",
@@ -6403,6 +6488,16 @@
     "url2": "https://developers.openai.com/api/docs/guides/latest-model"
   },
   {
+    "date": "2026-11-17",
+    "org": "商汤科技",
+    "name": "SenseNova-Loop-9B",
+    "kind": "开放权重",
+    "note": "商汤在预览版之后发布正式版，开放多模态循环模型的权重和代码。11 月 18 日增加的 AWQ 与 GGUF 下载不另列。",
+    "url": "https://github.com/OpenSenseNova/SenseNova-Loop/blob/f4b6cfec47bf854538a07045352d5daa3e1eeb52/README.md",
+    "source": "商汤发布记录与模型卡",
+    "url2": "https://huggingface.co/sensenova/SenseNova-Loop-9B"
+  },
+  {
     "date": "2026-11-18",
     "org": "Tencent",
     "name": "Hy4 flash",
@@ -6430,6 +6525,16 @@
     "source": "官方发布说明",
     "stage": "Gemini API 付费层普遍可用",
     "url": "https://aistudio.google.com/docs/changelog#11-18-2026"
+  },
+  {
+    "date": "2026-11-19",
+    "org": "OpenAI",
+    "name": "GPT-Live-1.1",
+    "kind": "开放 API",
+    "note": "OpenAI 在 Live API 提供独立型号 gpt-live-1.1，支持文本与音频双向交互。相较 GPT-Live-1，多语言发音、口音一致性和转写有改进。",
+    "url": "https://developers.openai.com/api/docs/changelog",
+    "source": "OpenAI API 更新日志与模型文档",
+    "url2": "https://developers.openai.com/api/docs/models/gpt-live-1.1"
   },
   {
     "date": "2026-11-20",
@@ -6478,7 +6583,7 @@
     "source": "智谱官方技术博客",
     "stage": "GLM Coding Plan 订阅可用",
     "url": "https://z.ai/blog/glm-5.4",
-    "url2": "https://autoclaw.z.ai/en/blog/model/GLM-5.4/"
+    "url2": "https://autoclaw.z.ai/en/blog/model/fdbcf670-a0a2-4aed-8e9b-7f1ccca63027/"
   },
   {
     "date": "2026-11-23",
@@ -6491,6 +6596,26 @@
     "url2": "https://ernie.baidu.com/zh/release/ernie-5-5-flash-preview/"
   },
   {
+    "date": "2026-11-23",
+    "org": "Alibaba",
+    "name": "Qwen-Audio-3.1-Live",
+    "kind": "开放 API",
+    "note": "QwenCloud 上线双工语音对话模型 qwen-audio-3.1-live，支持文本、音频输入输出，可在后端执行任务时继续与用户对话。",
+    "url": "https://docs.qwencloud.com/changelog/models",
+    "source": "QwenCloud 上架日志与模型文档",
+    "url2": "https://docs.qwencloud.com/models/qwen-audio-3-1-live"
+  },
+  {
+    "date": "2026-11-24",
+    "org": "蚂蚁集团",
+    "name": "Ling-3.2-air",
+    "kind": "开放权重",
+    "note": "百灵平台宣布开放 Ling-3.2-air 权重。模型总参数 124B，每个词元激活 5.5B 参数，支持文本、图像与视频输入。日期取平台公告。",
+    "url": "https://developer.ant-ling.com/zh-CN/docs/getting-started/changelog/",
+    "source": "蚂蚁百灵开发者日志 v2.0.7 与官方模型卡",
+    "url2": "https://huggingface.co/inclusionAI/Ling-3.2-air"
+  },
+  {
     "date": "2026-11-30",
     "kind": "开放 API",
     "name": "Step 5",
@@ -6500,6 +6625,25 @@
     "stage": "开放平台 API（Chat Completions / Messages / Responses）",
     "url": "https://platform.stepfun.ai/docs/en/guides/models/step-5",
     "url2": "https://platform.stepfun.ai/docs/en/guides/pricing/details"
+  },
+  {
+    "date": "2026-11-30",
+    "org": "Ai2",
+    "name": "Olmicro",
+    "kind": "开放权重",
+    "note": "Ai2 同时发布 275M、450M、810M、1.4B 和 2.7B 五种规格的混合架构语言基座，开放模型权重、训练数据与代码。",
+    "url": "https://allenai.org/blog/olmicro",
+    "source": "Ai2 发布公告与官方模型卡",
+    "url2": "https://huggingface.co/allenai/olmicro-1.4b-base"
+  },
+  {
+    "date": "2026-12",
+    "org": "ByteDance",
+    "name": "Doubao-Seed-Evolving",
+    "kind": "版本更新",
+    "note": "火山方舟 12 月公告记录新增音频输入，可统一理解文本、图片、视频与音频，并改善办公与创作任务中的工具编排。",
+    "url": "https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement#202612",
+    "source": "火山方舟模型发布公告"
   },
   {
     "date": "2026-12-02",
@@ -6566,6 +6710,17 @@
     "stage": "正式版 BF16 权重"
   },
   {
+    "date": "2026-12-03",
+    "org": "Google",
+    "name": "MedGemma 2（E4B / 26B-A4B）",
+    "kind": "开放权重",
+    "note": "Google 发布两款基于自有 Gemma 4 的医学多模态指令模型，支持医疗工具调用及定位。通过 Hugging Face 获取权重需同意使用条款并分享联系信息。",
+    "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+    "source": "Google Research 发布公告与官方模型卡",
+    "url2": "https://developers.google.com/health-ai-developer-foundations/medgemma/model-card",
+    "stage": "同意条款后下载"
+  },
+  {
     "date": "2026-12-04",
     "org": "Alibaba",
     "name": "Qwen4-35B-A3B",
@@ -6626,8 +6781,9 @@
     "note": "DeepSeek 将 V4.1 Flash 升级至 V4.1-Flash-1214（英伟达与昇腾 950DT GPU 联合训练），网页端、App 与 API 同步切换，仍以 deepseek-flash 调用、价格与方式不变；相比 1017 版在 Terminal Bench 4.1（61.1）、Terminal Bench Science（46.5）、OSWorld V2.1（83.3）等提升，并强化自主电脑操作（Computer Use）与并行工具调用以缩短端到端耗时。",
     "org": "DeepSeek",
     "source": "官方更新日志",
-    "stage": "模型快照更新 · 网页/App/API 同步上线",
-    "url": "https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update"
+    "stage": "模型快照更新 · 网页/App/API 同步上线 · 开放权重",
+    "url": "https://api-docs.deepseek.com/updates/#deepseek-v41-flash-1214-update",
+    "url2": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/commit/8108c1f477ea07125394e8be834696f6f9b13cfe"
   },
   {
     "date": "2026-12-15",
@@ -6796,13 +6952,66 @@
     "url": "https://www.kimi.com/code/docs/en/kimi-code/whats-new.html#k3-2-flash-is-live-december-21-2026"
   },
   {
+    "date": "2026-12-22",
+    "org": "NVIDIA",
+    "name": "NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16",
+    "kind": "开放权重",
+    "note": "NVIDIA 发布 4B 循环语言模型 Dory2.0，开放 BF16 权重。推理时可调整共享层的循环次数，同一个检查点可适应不同的计算预算。",
+    "url": "https://research.nvidia.com/labs/nemotron/dory2.0/",
+    "source": "NVIDIA 研究公告与模型卡",
+    "url2": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16"
+  },
+  {
     "date": "2026-12-23",
     "kind": "发布",
     "name": "Sage-NCP-Preview-9B-Instruct",
-    "note": "上海人工智能实验室（InternLM）发布 Sage-NCP-Preview-9B-Instruct：8.9B 稠密语言模型，262,144 词元上下文，英中双语，Apache 2.0 开放权重。",
+    "note": "上海人工智能实验室（InternLM）的 8.9B 稠密语言模型，支持英中双语和 262,144 词元上下文。Instruct 由同团队 Base-Agentic 的四个监督微调检查点加权合成，以 Apache 2.0 开放权重。官方还分别提供用于续训的 Sage-NCP-Preview-9B-Base、多步工具调用的 Sage-NCP-Preview-9B-Agent 和生成 Blender 脚本的 Sage-NCP-Preview-9B-Blender。",
     "org": "上海人工智能实验室",
     "source": "官方模型卡",
-    "stage": "开放权重（Hugging Face）",
-    "url": "https://huggingface.co/internlm/Sage-NCP-Preview-9B-Instruct"
+    "stage": "预览版 · 开放权重（Hugging Face）",
+    "url": "https://huggingface.co/internlm/Sage-NCP-Preview-9B-Instruct",
+    "url2": "https://huggingface.co/collections/internlm/sage-ncp-preview-9b-6b2b82c737ef6b5d09c34811"
+  },
+  {
+    "date": "2026-12-23",
+    "org": "Z.ai",
+    "name": "GLM-5.4",
+    "kind": "开放权重",
+    "note": "智谱在官方仓库列出 GLM-5.4 的 FP8 与 BF16 权重下载，Hugging Face 同日已有完整分片。此前已分别向订阅用户和 API 开发者开放。",
+    "url": "https://github.com/zai-org/GLM-5/commit/8cc6fd8abe051a326821e5fcd16094b52d7e05f4",
+    "source": "智谱官方仓库与权重提交",
+    "url2": "https://huggingface.co/zai-org/GLM-5.4/commit/cd20088dd857fdd2f08cf7a040e7d82a1133e32c"
+  },
+  {
+    "date": "2026-12-24",
+    "org": "Tencent",
+    "name": "Hy4.1 flash",
+    "kind": "版本更新",
+    "note": "腾讯云 TokenHub 将 Hy4 flash 升级为 Hy4.1 flash，API 的 model 参数仍使用 hy4-flash。",
+    "url": "https://cloud.tencent.com/document/product/1823/130675",
+    "source": "腾讯云 TokenHub 产品动态与模型列表",
+    "url2": "https://cloud.tencent.com/document/product/1823/130051",
+    "stage": "TokenHub API 模型升级"
+  },
+  {
+    "date": "2026-12-24",
+    "org": "Tencent",
+    "name": "Hy4.1 flash",
+    "kind": "开放权重",
+    "note": "腾讯混元开放 Hy4.1 flash 指令模型权重，提供 Hugging Face、ModelScope 与 AtomGit 下载。官方同时提供 INT4 权重。",
+    "url": "https://github.com/Tencent-Hunyuan/Hy4.1-flash/blob/189a3d0caeb93841d0886973ec85d5ef7faedb46/README.md#news",
+    "source": "腾讯混元官方仓库与权重提交",
+    "url2": "https://huggingface.co/tencent/Hy4.1-flash/commit/0db369642c550cab91645d0c4a6bc1739da2ac0c"
+  },
+  {
+    "date": "2026-12-26",
+    "org": "蚂蚁集团",
+    "name": "Ling-3.3-flash",
+    "kind": "开放权重",
+    "note": "百灵平台宣布开源 Ling-3.3-flash 并上线 API，支持文本、图片输入与 1M 上下文。日期取官方发布日志，模型仓此前已有文件。",
+    "url": "https://developer.ant-ling.com/zh-CN/docs/getting-started/changelog/",
+    "source": "蚂蚁百灵开发者日志与官方模型卡",
+    "url2": "https://huggingface.co/inclusionAI/Ling-3.3-flash",
+    "stage": "开放权重及 API"
   }
 ]

@@ -206,7 +206,16 @@ def accept_snapshot(state, source, snapshot, checked, records):
             baseline
         ):
             continue
-        if already_catalogued(item, records):
+        # A second update under the same monthly heading has its own text ID.
+        # Require the earlier row to still be present to avoid flagging edits.
+        new_monthly_update = (
+            old is not None and not replay and source["id"] == "doubao-api"
+            and item["kind"] == "版本更新" and len(item["date"]) == 7
+            and any(k in seen and other["kind"] == item["kind"]
+                    and other["date"] == item["date"] and other["model"] == item["model"]
+                    for k, other in snapshot.items())
+        )
+        if not new_monthly_update and already_catalogued(item, records):
             continue
         group = event_id(item)
         state["pending"].setdefault(group, {})[ident] = item
